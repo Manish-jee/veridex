@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import Script from "next/script";
 import "@/styles/home.css";
 
-export const metadata: Metadata = { title: "VeriDex — Home" };
+export const metadata: Metadata = pageMetadata("/");
 
 export default function HomePage() {
   return (
@@ -262,8 +263,8 @@ export default function HomePage() {
               <div style={{display: 'flex', flexDirection: 'column', gap: 10}}>
                 <h3 className="ftitle">Company</h3>
                 <Link href="/about">About</Link>
-                <Link href="/industries">Industries</Link>
                 <Link href="/solutions">Solutions</Link>
+                <Link href="/industries">Industries</Link>
                 <Link href="/contact">Contact</Link>
               </div>
               <div style={{display: 'flex', flexDirection: 'column', gap: 10}}>

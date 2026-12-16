@@ -30,12 +30,16 @@ export const signupSchema = z.object({
 
 const tier = z.enum(["bronze", "silver", "gold", "diamond"]);
 export const orderSchema = z.object({
-  email,
   billing: z.enum(["yearly", "monthly"]),
   seats: z.number().int().min(1).max(100000),
   products: z.array(z.object({ product: z.enum(["Legal", "Broker", "Policy", "Claims"]), tier })).min(1).max(4),
-  paymentMethod: z.enum(["card", "ach", "invoice"]),
+  paymentMethod: z.enum(["card"]),
   organization: z.record(z.string(), z.string().max(300)),
   billingContact: z.record(z.string(), z.string().max(300)),
   totalPerPeriod: z.number().int().min(0),
 });
+
+export const verifySchema = z.object({ email, code: z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit code") });
+export const resendSchema = z.object({ email });
+export const loginSchema = z.object({ email, password: z.string().min(1, "Password is required").max(200) });
+export const adminLoginSchema = z.object({ password: z.string().min(1).max(200) });

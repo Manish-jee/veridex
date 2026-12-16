@@ -31,3 +31,24 @@ Open http://localhost:3000.
 | `DATABASE_URL` | yes | PostgreSQL connection string |
 | `RESEND_API_KEY`, `NOTIFY_EMAIL` | no | Email notification on each submission |
 | `DB_POOL_MAX` | no | Max DB connections (default 10) |
+
+## Auth, admin and email
+
+- **Buy Now flow**: signup → 6-digit email code → login session (httpOnly JWT cookie) → package → organization → card payment → order. Orders require a verified session. Only card payments are enabled for now; no card numbers are stored or sent to the server (a payment gateway such as Stripe still needs to be integrated).
+- **Admin**: `/admin` (password from `ADMIN_PASSWORD`) lists contacts, demo requests, accounts and orders. It is `noindex`.
+- **Email**: set `RESEND_API_KEY` + `EMAIL_FROM` to send real verification/notification emails. Without it, in development the verification code is shown on screen and logged.
+
+### Environment variables
+
+| Name | Purpose |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection string (Supabase Session pooler) |
+| `DB_POOL_MAX` | Max DB pool connections (default 5) |
+| `AUTH_SECRET` | JWT signing secret (required in production) |
+| `ADMIN_PASSWORD` | Password for `/admin` |
+| `RESEND_API_KEY`, `EMAIL_FROM`, `NOTIFY_EMAIL` | Email delivery and internal notifications |
+| `NEXT_PUBLIC_SITE_URL` | Canonical site URL used for SEO (sitemap, Open Graph, JSON-LD) |
+
+## SEO
+
+Central business info lives in `src/lib/site.ts` (**all values are dummy placeholders — replace before launch**: legal name, address, phone, email, social links, geo, Search Console / Bing verification tokens). Per-page metadata comes from `src/lib/seo.ts`. Also included: `robots.txt`, `sitemap.xml`, web manifest, JSON-LD (Organization, ProfessionalService, WebSite), Open Graph / Twitter images, favicon (`favicon.ico`, `icon.svg`, `apple-icon.png`).

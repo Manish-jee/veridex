@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import "@/styles/contact.css";
 import ContactForm from "@/components/ContactForm";
 
-export const metadata: Metadata = { title: "VeriDex — Contact" };
+export const metadata: Metadata = pageMetadata("/contact");
 
 export default function ContactPage() {
   return (
@@ -79,8 +80,8 @@ export default function ContactPage() {
               <div style={{display: 'flex', flexDirection: 'column', gap: 10}}>
                 <h3 className="ftitle">Company</h3>
                 <Link href="/about">About</Link>
-                <Link href="/industries">Industries</Link>
                 <Link href="/solutions">Solutions</Link>
+                <Link href="/industries">Industries</Link>
                 <Link href="/contact">Contact</Link>
               </div>
               <div style={{display: 'flex', flexDirection: 'column', gap: 10}}>

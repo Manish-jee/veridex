@@ -54,6 +54,8 @@ model Account {
   jobTitle     String?
   country      String?
   passwordHash String
+  emailVerifiedAt DateTime?
+  codes        EmailCode[]
   createdAt    DateTime @default(now())
   orders       Order[]
 }
@@ -71,6 +73,18 @@ model Order {
   totalPerPeriod Int // whole dollars, as quoted by the client — informational
   status     String   @default("pending")
   createdAt  DateTime @default(now())
+
+  @@index([accountId])
+}
+
+model EmailCode {
+  id        String   @id @default(cuid())
+  accountId String
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now())
 
   @@index([accountId])
 }

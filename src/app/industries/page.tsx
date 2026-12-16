@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import "@/styles/industries.css";
 
-export const metadata: Metadata = { title: "VeriDex — Industries" };
+export const metadata: Metadata = pageMetadata("/industries");
 
 export default function IndustriesPage() {
   return (
@@ -123,8 +124,8 @@ export default function IndustriesPage() {
               <div style={{display: 'flex', flexDirection: 'column', gap: 10}}>
                 <h3 className="ftitle">Company</h3>
                 <Link href="/about">About</Link>
-                <Link href="/industries">Industries</Link>
                 <Link href="/solutions">Solutions</Link>
+                <Link href="/industries">Industries</Link>
                 <Link href="/contact">Contact</Link>
               </div>
               <div style={{display: 'flex', flexDirection: 'column', gap: 10}}>

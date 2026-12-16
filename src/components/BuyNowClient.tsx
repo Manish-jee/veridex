@@ -96,7 +96,7 @@ export default function BuyNowClient() {
     const steps = labels.map((l, i) => ({ n: i + 1, label: l, cls: st.step > i + 1 ? 'done' : (st.step === i + 1 ? 'cur' : ''), isDone: st.step > i + 1, notDone: st.step <= i + 1, cur: st.step === i + 1 ? 'step' : 'false' }));
     const idps = [['entra', 'Microsoft Entra ID'], ['okta', 'Okta'], ['google', 'Google Workspace'], ['later', 'Email + password']].map(([id, label]) => ({ label: label, cls: st.idp === id ? 'on' : '', pick: () => set({ idp: id }) }));
     const m = st.m;
-    const methods = [['card', 'Credit / debit card', 'Charged today'], ['ach', 'Bank transfer (ACH)', 'US bank accounts'], ['invoice', 'Invoice / PO', 'Yearly plans only']].map(([id, name, s2]) => ({ name: name, sub: s2, cls: m === id ? 'on' : '', pick: () => set({ m: id }) }));
+    const methods = [['card', 'Credit / debit card', 'Charged today']].map(([id, name, s2]) => ({ name: name, sub: s2, cls: m === id ? 'on' : '', pick: () => set({ m: id }) }));
     const v = { steps: steps, isForm: st.s === 'form', isCode: st.s === 'code', toCode: () => set({ s: 'code' }), toForm: () => set({ s: 'form' }),
       cols: cols, rows: rows, lines: lines, bundleName: bundleName, d: d, cmpHead: cmpHead, cmpRows: cmpRows, cmpLabel: P[fk].label,
       count: chosen.length + (chosen.length === 1 ? ' product' : ' products'), subtotal: money(sub), hasDisc: rate > 0, discPct: Math.round(rate * 100) + '%', disc: money(sub * rate), total: money(per),
@@ -118,7 +118,29 @@ export default function BuyNowClient() {
       set({ busy: true, err: '' });
       const res = await postJson('/api/signup', { firstName: f['First name'], lastName: f['Last name'], email: f['Work email'],
         phone: f['Mobile number'], jobTitle: f['Job title'], country: f['Country / region'], password: f['Password'], agree: !!checks[0] });
-      if (res.ok) set({ busy: false, err: '', s: 'code', email: (f['Work email'] || '').toLowerCase() }); else fail(res.error);
+      if (res.ok) set({ busy: false, err: '', s: 'code', email: (f['Work email'] || '').toLowerCase(), devCode: res.data.devCode }); else fail(res.error);
+    };
+    v.isLogin = st.s === 'login'; v.devCode = st.devCode;
+    v.toLogin = () => set({ s: 'login', err: '' });
+    v.verify = async () => {
+      const code = [...document.querySelectorAll('.ob-code input')].map((i) => i.value).join('');
+      set({ busy: true, err: '' });
+      const res = await postJson('/api/verify', { email: st.email, code });
+      if (res.ok) set({ busy: false, step: 2, err: '' }); else fail(res.error);
+    };
+    v.resend = async () => {
+      const res = await postJson('/api/verify/resend', { email: st.email });
+      if (res.ok) set({ err: '', devCode: res.data.devCode, note: 'A new code is on its way.' }); else fail(res.error);
+    };
+    v.note = st.note;
+    v.login = async () => {
+      const { fields: f } = collectLabeled(root());
+      set({ busy: true, err: '' });
+      const email = (f['Work email'] || '').toLowerCase();
+      const res = await postJson('/api/login', { email, password: f['Password'] });
+      if (res.ok) return set({ busy: false, step: 2, s: 'form', email });
+      if (res.needsVerification) { const r = await postJson('/api/verify/resend', { email }); return set({ busy: false, s: 'code', email, devCode: r.ok ? r.data.devCode : undefined, err: '' }); }
+      fail(res.error);
     };
     v.go4 = () => { set({ step: 4, err: '', org: collectLabeled(root()).fields }); };
     v.go5 = async () => {
@@ -127,7 +149,7 @@ export default function BuyNowClient() {
       set({ busy: true, err: '' });
       // Only the payment METHOD and billing contact are sent — never card or bank numbers.
       const res = await postJson('/api/orders', {
-        email: st.email, billing: y ? 'yearly' : 'monthly', seats, paymentMethod: m,
+        billing: y ? 'yearly' : 'monthly', seats, paymentMethod: m,
         products: chosen.map((k) => ({ product: k, tier: sel[k] })),
         organization: st.org || {},
         billingContact: { 'Company name on invoice': f['Company name on invoice'] || '', 'Tax ID': f['Tax ID / VAT (optional)'] || '', 'Billing email': f['Billing email'] || '' },
@@ -163,14 +185,25 @@ export default function BuyNowClient() {
                     <label className="ob-chk" style={{marginTop: 18}}><input type="checkbox" /><span>I agree to the <Link href="/">Subscription Agreement</Link> and <Link href="/">Privacy Policy</Link>.</span></label>
                     <div style={{display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 14, marginTop: 24}}><Link href="/" className="ob-link">‹ Back to home</Link><button type="button" className="btn btn-g ob-btn" onClick={v.toCode} disabled={v.busy}>{v.busy ? 'Creating…' : 'Create account'}</button></div>
                     {v.err && <p role="alert" style={{margin: '14px 0 0', color: '#B42318', fontWeight: 600}}>{v.err}</p>}
-                    <p className="ob-muted ob-sm" style={{margin: '18px 0 0'}}>Already have an account? <a href="#top" style={{fontWeight: 700}}>Sign in</a></p>
+                    <p className="ob-muted ob-sm" style={{margin: '18px 0 0'}}>Already have an account? <button type="button" className="ob-link" style={{fontWeight: 700}} onClick={v.toLogin}>Sign in</button></p>
                   </>)}
                   {(v.isCode) && (<><div className="ob-fade">
                       <h1 className="ob-t">Verify your work email</h1>
                       <p className="ob-muted" style={{margin: '8px 0 24px'}}>Enter the 6-digit code we sent to <b style={{color: '#35170D'}}>{v.email || 'your work email'}</b>.</p>
-                      <div className="ob-code"><input inputMode="numeric" maxLength={1} aria-label="Digit 1" /><input inputMode="numeric" maxLength={1} aria-label="Digit 2" /><input inputMode="numeric" maxLength={1} aria-label="Digit 3" /><input inputMode="numeric" maxLength={1} aria-label="Digit 4" /><input inputMode="numeric" maxLength={1} aria-label="Digit 5" /><input inputMode="numeric" maxLength={1} aria-label="Digit 6" /></div>
-                      <button type="button" className="btn btn-g ob-btn" style={{marginTop: 26}} onClick={v.go2}>Verify &amp; choose a package</button>
-                      <p className="ob-muted ob-sm" style={{margin: '18px 0 0'}}>Didn’t get it? <button type="button" className="ob-link">Resend code</button> · <button type="button" className="ob-link" onClick={v.toForm}>Change email</button></p>
+                      <div className="ob-code" onInput={(e) => { const t = e.target; if (t.value && t.nextElementSibling) t.nextElementSibling.focus(); }}><input inputMode="numeric" maxLength={1} aria-label="Digit 1" /><input inputMode="numeric" maxLength={1} aria-label="Digit 2" /><input inputMode="numeric" maxLength={1} aria-label="Digit 3" /><input inputMode="numeric" maxLength={1} aria-label="Digit 4" /><input inputMode="numeric" maxLength={1} aria-label="Digit 5" /><input inputMode="numeric" maxLength={1} aria-label="Digit 6" /></div>
+                      <button type="button" className="btn btn-g ob-btn" style={{marginTop: 26}} onClick={v.verify} disabled={v.busy}>{v.busy ? 'Verifying…' : 'Verify & choose a package'}</button>
+                      {v.err && <p role="alert" style={{margin: '14px 0 0', color: '#B42318', fontWeight: 600}}>{v.err}</p>}
+                      {v.note && !v.err && <p className="ob-muted ob-sm" style={{margin: '14px 0 0'}}>{v.note}</p>}
+                      {v.devCode && <p className="ob-muted ob-sm" style={{margin: '10px 0 0'}}>Dev mode (no email provider configured): your code is <b>{v.devCode}</b></p>}
+                      <p className="ob-muted ob-sm" style={{margin: '18px 0 0'}}>Didn’t get it? <button type="button" className="ob-link" onClick={v.resend}>Resend code</button> · <button type="button" className="ob-link" onClick={v.toForm}>Change email</button></p>
+                    </div></>)}
+                  {(v.isLogin) && (<><div className="ob-fade">
+                      <h1 className="ob-t">Sign in</h1>
+                      <p className="ob-muted" style={{margin: '8px 0 24px'}}>Welcome back. Sign in to continue to your package.</p>
+                      <div className="ob-grid"><label className="ob-f ob-full">Work email<input className="ob-i" type="email" autoComplete="email" /></label><label className="ob-f ob-full">Password<input className="ob-i" type="password" autoComplete="current-password" /></label></div>
+                      {v.err && <p role="alert" style={{margin: '14px 0 0', color: '#B42318', fontWeight: 600}}>{v.err}</p>}
+                      <button type="button" className="btn btn-g ob-btn" style={{marginTop: 22}} onClick={v.login} disabled={v.busy}>{v.busy ? 'Signing in…' : 'Sign in'}</button>
+                      <p className="ob-muted ob-sm" style={{margin: '18px 0 0'}}>New here? <button type="button" className="ob-link" onClick={v.toForm}>Create an account</button></p>
                     </div></>)}
                 </div>
                 <aside className="ob-aside"><div className="ob-card ob-dark"><h3 className="ob-st" style={{fontSize: 20}}>Four quick steps</h3>
