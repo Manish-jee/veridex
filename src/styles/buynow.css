@@ -190,3 +190,6 @@
 @media (max-width:760px){.pg-buynow .ob .ob-wrap{padding-left:16px;padding-right:16px}.pg-buynow .ob .ob-grid,.pg-buynow .ob .ob-grid3,.pg-buynow .ob .ob-next{grid-template-columns:minmax(0,1fr)}.pg-buynow .ob .ob-prods{grid-template-columns:80px repeat(4,minmax(110px,1fr));overflow-x:auto}.pg-buynow .ob .ob-cmp{overflow-x:auto}.pg-buynow .ob .ob-cr{min-width:640px}.pg-buynow .ob .ob-card{padding:22px}}
 .pg-buynow .ob{--ob-r:24px;--ob-ri:14px}
 .pg-buynow .logo:hover svg{transform:none !important}
+
+.pg-buynow .ob .ob-pre{display:flex;align-items:center;gap:12px;margin:0 0 22px;padding:14px 18px;border-radius:14px;background:#FFF9EF;border:1px solid #FBE3D4;color:#35170D;font-size:15px}
+.pg-buynow .ob .ob-ptick{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border-radius:50%;background:#C9541F;color:#fff;font-size:13px;font-weight:800}

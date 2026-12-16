@@ -1,7 +1,7 @@
 // @ts-nocheck
 "use client";
 // Interactive page ported from the template's Design Component (renderVals logic kept as-is).
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
 import "@/styles/buynow.css";
 import { postJson, collectLabeled } from "@/lib/client";
@@ -9,6 +9,12 @@ import { postJson, collectLabeled } from "@/lib/client";
 export default function BuyNowClient() {
   const [state, setState] = useState({});
   const set = (p) => setState((prev) => ({ ...prev, ...p }));
+  // /buy-now?product=policy preselects that domain's package.
+  useEffect(() => {
+    const map = { distribution: ['Broker', 'Distribution'], policy: ['Policy', 'Policy & Underwriting'], claims: ['Claims', 'Claims'], legal: ['Legal', 'Legal'] };
+    const hit = map[new URLSearchParams(window.location.search).get('product') || ''];
+    if (hit) setState((prev) => ({ ...prev, sel: { [hit[0]]: 'silver' }, focus: hit[0], pre: hit[1] }));
+  }, []);
   const v = (() => {
     const st = Object.assign({ step: 1, s: 'form', sel: { Legal: 'diamond', Broker: 'gold' }, focus: 'Legal', yearly: true, seats: 10, idp: 'entra', m: 'card' }, state);
     const go = (n) => () => set({ step: n });
@@ -181,6 +187,7 @@ export default function BuyNowClient() {
                   {(v.isForm) && (<>
                     <h1 className="ob-t">Create your VeriDex account</h1>
                     <p className="ob-muted" style={{margin: '8px 0 24px'}}>You’ll be the admin for your organization’s workspace. Next, you’ll choose a package.</p>
+                    {state.pre && <div className="ob-pre" role="status"><span className="ob-ptick" aria-hidden="true">✓</span><span><b>{state.pre}</b> is ready in your package. You can add more domains in the next step.</span></div>}
                     <div className="ob-grid"><label className="ob-f">First name<input className="ob-i" type="text" autoComplete="given-name" /></label><label className="ob-f">Last name<input className="ob-i" type="text" autoComplete="family-name" /></label><label className="ob-f">Work email<input className="ob-i" type="email" placeholder="name@company.com" /></label><label className="ob-f">Mobile number<input className="ob-i" type="tel" /></label><label className="ob-f">Job title<input className="ob-i" type="text" placeholder="e.g. General Counsel" /></label><label className="ob-f">Country / region<select className="ob-i"><option>United States</option><option>Canada</option><option>United Kingdom</option><option>Other</option></select></label><label className="ob-f">Password<input className="ob-i" type="password" /></label><label className="ob-f">Confirm password<input className="ob-i" type="password" /></label></div>
                     <p className="ob-muted ob-sm" style={{margin: '10px 0 0'}}>At least 12 characters, with a number and a symbol.</p>
                     <label className="ob-chk" style={{marginTop: 18}}><input type="checkbox" /><span>I agree to the <Link href="/">Subscription Agreement</Link> and <Link href="/">Privacy Policy</Link>.</span></label>

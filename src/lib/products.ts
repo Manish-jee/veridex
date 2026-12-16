@@ -231,3 +231,43 @@ export const FAQ: [string, string][] = [
   ["How does AI fit into the portfolio?", "The architecture includes OCR and data extraction, an LLM gateway, and AI-agent capabilities. The appropriate use cases, human oversight, and implementation details are established for the relevant workflow."],
   ["Is the platform ACORD certified?", "The supplied architecture describes ACORD-aligned data exchange. Certification is not established by the available material."],
 ];
+
+// ---- helpers for the domain explorer and module detail pages ----
+
+export const moduleKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+export const moduleSlug = (name: string) => moduleKey(name).replace(/_/g, "-");
+
+const IMG_ALT: Record<string, string> = {
+  broker_portal: "A broker meeting with a client",
+  quote_engine: "Two people working through figures on a laptop",
+  crm: "A team gathered around a laptop",
+  underwriting: "Forms, a calculator and coffee laid out for review",
+  product_studio: "A team planning with sticky notes",
+  rating: "A rising chart drawn on paper with a ruler",
+  agency_and_policy_operations: "Colleagues working through notes at a long table",
+  accounting_and_billing: "Calculating figures on a phone over paperwork",
+  claims_management: "Two people reviewing a form together",
+  legal_and_compliance: "Signing a contract with a fountain pen",
+};
+
+// Motion scenes (public/vx) used in place of photos.
+const DOMAIN_SCENE: Record<string, string> = { distribution: "ecosystem", policy: "product", billing: "data", claims: "transform", legal: "security" };
+const MODULE_SCENE: Record<string, string> = {
+  broker_portal: "ecosystem", quote_engine: "equation", crm: "commitment", underwriting: "ai", product_studio: "product",
+  rating: "data", agency_and_policy_operations: "phases", accounting_and_billing: "cloud", claims_management: "transform", legal_and_compliance: "security",
+};
+export const domainScene = (id: string) => DOMAIN_SCENE[id] ?? "ecosystem";
+export const moduleScene = (name: string) => MODULE_SCENE[moduleKey(name)] ?? "ecosystem";
+export const moduleAlt = (name: string) => IMG_ALT[moduleKey(name)] ?? "";
+
+// Domains with a purchasable package in the Buy Now flow.
+export const BUYABLE = ["distribution", "policy", "billing", "legal"];
+export const buyHref = (domainId: string) => `/buy-now?product=${domainId}`;
+
+export type FlatModule = Module & { slug: string; domain: Domain; index: number; total: number };
+
+export const MODULES: FlatModule[] = DOMAINS.flatMap((d) =>
+  d.modules.map((m, i) => ({ ...m, slug: moduleSlug(m.name), domain: d, index: i, total: d.modules.length })),
+);
+
+export const findModule = (slug: string) => MODULES.find((m) => m.slug === slug);
