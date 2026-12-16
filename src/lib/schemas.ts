@@ -3,11 +3,12 @@ import { z } from "zod";
 const text = (max = 200) => z.string().trim().max(max);
 const req = (label: string, max = 200) => text(max).min(1, `${label} is required`);
 const opt = (max = 200) => text(max).optional().transform((v) => v || undefined);
+const phone = z.string().trim().max(40).refine((v) => !v || (/^\+?[\d\s().-]{7,40}$/.test(v) && v.replace(/\D/g, "").length >= 7), "Enter a valid phone number").optional().transform((v) => v || undefined);
 const email = z.string().trim().toLowerCase().max(254).email("Enter a valid email address");
 
 export const contactSchema = z.object({
   firstName: req("First name", 80), lastName: req("Last name", 80), email,
-  phone: opt(40), company: req("Company"), jobTitle: req("Job title"),
+  phone, company: req("Company"), jobTitle: req("Job title"),
   orgType: req("Organization type"), interest: req("Area of interest"),
   projectStage: opt(), timeline: opt(), challenge: opt(4000), contactVia: opt(), heardFrom: opt(),
 });
@@ -15,14 +16,14 @@ export const contactSchema = z.object({
 export const demoSchema = z.object({
   kind: z.enum(["sandbox", "guided"]),
   product: req("Product"), firstName: req("First name", 80), lastName: req("Last name", 80), email,
-  phone: opt(40), orgName: req("Organization name"), orgType: req("Organization type"),
+  phone, orgName: req("Organization name"), orgType: req("Organization type"),
   teamSize: req("Team size"), modules: opt(), preferredAt: opt(40),
   agree: z.literal(true, { error: "Please accept the Terms and Privacy Policy" }),
 }).refine((d) => d.kind !== "guided" || !!d.preferredAt, { path: ["preferredAt"], message: "Pick a preferred date & time" });
 
 export const signupSchema = z.object({
   firstName: req("First name", 80), lastName: req("Last name", 80), email,
-  phone: opt(40), jobTitle: opt(), country: opt(),
+  phone, jobTitle: opt(), country: opt(),
   password: z.string().min(12, "At least 12 characters").max(200)
     .regex(/\d/, "Include a number").regex(/[^A-Za-z0-9]/, "Include a symbol"),
   agree: z.literal(true, { error: "Please accept the agreement" }),

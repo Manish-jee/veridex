@@ -5,6 +5,7 @@ import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
 import "@/styles/buynow.css";
 import { postJson, collectLabeled } from "@/lib/client";
+import { rules, validateLabeled } from "@/lib/validate";
 
 export default function BuyNowClient() {
   const [state, setState] = useState({});
@@ -117,10 +118,17 @@ export default function BuyNowClient() {
     // ---- Backend wiring (overrides the template's mock navigation) ----
     const root = () => document.querySelector('.ob') || document;
     const fail = (msg) => set({ busy: false, err: msg });
+    const bad = () => { set({ err: 'Please fix the highlighted fields.' }); };
     v.err = st.err; v.busy = !!st.busy; v.email = st.email;
     v.toCode = async () => {
+      if (!validateLabeled(root(), {
+        'First name': [rules.required('First name'), rules.max(80)], 'Last name': [rules.required('Last name'), rules.max(80)],
+        'Work email': [rules.required('Work email'), rules.email()], 'Mobile number': rules.phone(),
+        'Job title': rules.max(200),
+        'Password': [rules.required('Password'), rules.password()],
+        'Confirm password': [rules.required('Confirm password'), rules.match('Password', 'Passwords do not match')]
+      }, [{ index: 0, message: 'Please accept the agreement to continue' }])) return bad();
       const { fields: f, checks } = collectLabeled(root());
-      if (f['Password'] !== f['Confirm password']) return fail('Passwords do not match.');
       set({ busy: true, err: '' });
       const res = await postJson('/api/signup', { firstName: f['First name'], lastName: f['Last name'], email: f['Work email'],
         phone: f['Mobile number'], jobTitle: f['Job title'], country: f['Country / region'], password: f['Password'], agree: !!checks[0] });
@@ -130,6 +138,7 @@ export default function BuyNowClient() {
     v.toLogin = () => set({ s: 'login', err: '' });
     v.verify = async () => {
       const code = [...document.querySelectorAll('.ob-code input')].map((i) => i.value).join('');
+      if (!/^d{6}$/.test(code)) return fail('Enter the 6-digit code from your email.');
       set({ busy: true, err: '' });
       const res = await postJson('/api/verify', { email: st.email, code });
       if (res.ok) set({ busy: false, step: 2, err: '' }); else fail(res.error);
@@ -140,6 +149,7 @@ export default function BuyNowClient() {
     };
     v.note = st.note;
     v.login = async () => {
+      if (!validateLabeled(root(), { 'Work email': [rules.required('Work email'), rules.email()], 'Password': rules.required('Password') })) return bad();
       const { fields: f } = collectLabeled(root());
       set({ busy: true, err: '' });
       const email = (f['Work email'] || '').toLowerCase();
@@ -148,10 +158,23 @@ export default function BuyNowClient() {
       if (res.needsVerification) { const r = await postJson('/api/verify/resend', { email }); return set({ busy: false, s: 'code', email, devCode: r.ok ? r.data.devCode : undefined, err: '' }); }
       fail(res.error);
     };
-    v.go4 = () => { set({ step: 4, err: '', org: collectLabeled(root()).fields }); };
+    v.go4 = () => {
+      if (!validateLabeled(root(), {
+        'Legal entity name': [rules.required('Legal entity name'), rules.max(200)], 'Main phone': [rules.required('Main phone'), rules.phone()],
+        'Headquarters address': rules.required('Headquarters address'), 'City': rules.required('City'), 'State / ZIP': rules.required('State / ZIP'),
+        'First site name': rules.required('First site name'), 'First department': rules.required('First department'),
+        'Workspace address': [rules.required('Workspace address'), rules.slug()]
+      })) return bad();
+      set({ step: 4, err: '', org: collectLabeled(root()).fields }); };
     v.go5 = async () => {
+      if (!validateLabeled(root(), {
+        'Name on card': rules.required('Name on card'), 'Card number': [rules.required('Card number'), rules.cardNumber()],
+        'Expiry (MM / YY)': [rules.required('Expiry'), rules.expiry()], 'Security code': [rules.required('Security code'), rules.cvc()],
+        'Account holder name': rules.required('Account holder name'), 'Routing number': [rules.required('Routing number'), rules.digits('routing number', 9, 9)],
+        'Account number': [rules.required('Account number'), rules.digits('account number', 4, 17)],
+        'Company name on invoice': rules.required('Company name on invoice'), 'Billing email': [rules.required('Billing email'), rules.email()]
+      }, [{ index: 1, message: 'Please authorize the subscription to continue' }])) return bad();
       const { fields: f, checks } = collectLabeled(root());
-      if (!checks[1]) return fail('Please authorize the subscription to continue.');
       set({ busy: true, err: '' });
       // Only the payment METHOD and billing contact are sent — never card or bank numbers.
       const res = await postJson('/api/orders', {

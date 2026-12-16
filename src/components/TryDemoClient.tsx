@@ -5,6 +5,7 @@ import { Fragment, useState } from "react";
 import Link from "next/link";
 import "@/styles/trydemo.css";
 import { postJson, collectLabeled } from "@/lib/client";
+import { rules, validateLabeled } from "@/lib/validate";
 
 export default function TryDemoClient() {
   const [state, setState] = useState({});
@@ -22,7 +23,15 @@ export default function TryDemoClient() {
       pickGuided: () => set({ kind: 'guided' }),
       err: st.err, busy: !!st.busy,
       submit: async () => {
-        const { fields: f, checks } = collectLabeled(document.querySelector('.ob') || document);
+        const rootEl = document.querySelector('.ob') || document;
+        const ok = validateLabeled(rootEl, {
+          'First name': [rules.required('First name'), rules.max(80)], 'Last name': [rules.required('Last name'), rules.max(80)],
+          'Work email': [rules.required('Work email'), rules.email()], 'Phone (optional)': rules.phone(),
+          'Organization name': [rules.required('Organization name'), rules.max(200)],
+          'Preferred date & time': [rules.required('Preferred date & time'), rules.futureDate()]
+        }, [{ index: 0, message: 'Please accept the Terms and Privacy Policy' }]);
+        if (!ok) { set({ err: 'Please fix the highlighted fields.' }); return; }
+        const { fields: f, checks } = collectLabeled(rootEl);
         set({ busy: true, err: '' });
         const res = await postJson('/api/demo', {
           kind: s ? 'sandbox' : 'guided', product: f['Product'], firstName: f['First name'], lastName: f['Last name'],

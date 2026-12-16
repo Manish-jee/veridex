@@ -1,6 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { postJson } from "@/lib/client";
+import { rules, validateNamed } from "@/lib/validate";
 
 export default function ContactForm() {
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
@@ -8,6 +9,14 @@ export default function ContactForm() {
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const ok = validateNamed(e.currentTarget, {
+      firstName: rules.required("First name"), lastName: rules.required("Last name"),
+      email: [rules.required("Business email"), rules.email()], phone: rules.phone(),
+      company: rules.required("Company"), jobTitle: rules.required("Job title"),
+      orgType: rules.required("Organization type"), interest: rules.required("Area of interest"),
+      challenge: rules.max(4000),
+    });
+    if (!ok) { setError("Please fix the highlighted fields."); return; }
     setStatus("sending"); setError("");
     const res = await postJson("/api/contact", Object.fromEntries(new FormData(e.currentTarget)));
     if (res.ok) setStatus("done");
@@ -24,7 +33,7 @@ export default function ContactForm() {
   }
 
   return (
-    <form className="form in d4" onSubmit={onSubmit} noValidate={false} style={{display: 'flex', flexDirection: 'column', gap: 24}}>
+    <form className="form in d4" onSubmit={onSubmit} noValidate style={{display: 'flex', flexDirection: 'column', gap: 24}}>
               <div style={{display: 'flex', flexDirection: 'column', gap: 6}}>
                 <h2 className="h-3" style={{fontSize: 28, letterSpacing: '-0.025em'}}>Tell us about your <span className="gt">opportunity.</span></h2>
                 <p className="small">Fields marked <span className="req">*</span> are required.</p>

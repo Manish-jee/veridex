@@ -78,3 +78,8 @@
 .pg-contact .btn-w{background:#FFFFFF;color:#35170D;border:1px solid #EEDCC9;box-shadow:0 4px 14px rgba(53,23,13,0.05)}
 .pg-contact .btn-w:hover{color:#35170D;border-color:#F28C5A;transform:translateY(-2px);box-shadow:0 12px 28px rgba(233,104,45,0.15)}
 .pg-contact .logo:hover svg{transform:none !important}
+
+/* ---- inline validation messages ---- */
+.pg-contact [data-err]::after{content:attr(data-err);display:block;margin-top:6px;font-size:13px;line-height:18px;font-weight:600;color:#B42318}
+.pg-contact [data-err] .ob-i,.pg-contact [data-err] .inp{border-color:#B42318;background:#FFF5F4}
+.pg-contact .ob-chk[data-err]::after{flex-basis:100%;margin-top:4px}

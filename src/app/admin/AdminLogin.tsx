@@ -6,6 +6,8 @@ export default function AdminLogin() {
   const [error, setError] = useState("");
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setError("");
+    if (!String(new FormData(e.currentTarget).get("password") || "").trim()) { setError("Enter the admin password."); return; }
     const res = await postJson("/api/admin/login", Object.fromEntries(new FormData(e.currentTarget)));
     if (res.ok) window.location.reload();
     else setError(res.error);
