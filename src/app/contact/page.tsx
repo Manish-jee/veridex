@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
+import Script from "next/script";
 import "@/styles/contact.css";
 import ContactForm from "@/components/ContactForm";
 
@@ -97,7 +98,12 @@ export default function ContactPage() {
           </div>
         </footer>
       </div>
-      
+
+      <Script src="/vx/vx-engine.js" strategy="afterInteractive" />
+      <Script src="/vx/scenes-a.js" strategy="afterInteractive" />
+      <Script src="/vx/scenes-b.js" strategy="afterInteractive" />
+      <Script src="/vx/scenes-c.js" strategy="afterInteractive" />
+      <Script src="/vx/scenes-d.js" strategy="afterInteractive" />
     </>
   );
 }

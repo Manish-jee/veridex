@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
+import Script from "next/script";
 import "@/styles/about.css";
 
 export const metadata: Metadata = pageMetadata("/about");
@@ -178,7 +179,12 @@ export default function AboutPage() {
           </div>
         </footer>
       </div>
-      
+
+      <Script src="/vx/vx-engine.js" strategy="afterInteractive" />
+      <Script src="/vx/scenes-a.js" strategy="afterInteractive" />
+      <Script src="/vx/scenes-b.js" strategy="afterInteractive" />
+      <Script src="/vx/scenes-c.js" strategy="afterInteractive" />
+      <Script src="/vx/scenes-d.js" strategy="afterInteractive" />
     </>
   );
 }

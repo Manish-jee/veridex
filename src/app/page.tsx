@@ -285,6 +285,7 @@ export default function HomePage() {
       <Script src="/vx/scenes-a.js" strategy="afterInteractive" />
       <Script src="/vx/scenes-b.js" strategy="afterInteractive" />
       <Script src="/vx/scenes-c.js" strategy="afterInteractive" />
+      <Script src="/vx/scenes-d.js" strategy="afterInteractive" />
     </>
   );
 }
