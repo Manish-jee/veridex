@@ -16,6 +16,7 @@ export default function IndustriesPage() {
             <div className="navlinks" style={{display: 'flex', gap: 36}}>
               <Link href="/" className="navlink lnk">Home</Link>
               <Link href="/about" className="navlink lnk">About</Link>
+              <Link href="/products" className="navlink lnk">Products</Link>
               <Link href="/solutions" className="navlink lnk">Solutions</Link>
               <Link href="/industries" className="navlink on lnk" aria-current="page">Industries</Link>
               <Link href="/contact" className="navlink lnk">Contact</Link>
@@ -125,6 +126,7 @@ export default function IndustriesPage() {
               <div style={{display: 'flex', flexDirection: 'column', gap: 10}}>
                 <h3 className="ftitle">Company</h3>
                 <Link href="/about">About</Link>
+                <Link href="/products">Products</Link>
                 <Link href="/solutions">Solutions</Link>
                 <Link href="/industries">Industries</Link>
                 <Link href="/contact">Contact</Link>

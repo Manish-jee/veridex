@@ -41,6 +41,7 @@ export const SITE = {
 export const PAGES = [
   { path: "/", title: "Home", priority: 1.0, description: "VeriDex Solutions — AI-powered claims verification, fraud detection and underwriting intelligence for modern insurers." },
   { path: "/about", title: "About", priority: 0.8, description: "Meet VeriDex: our mission, story and the team building trusted intelligence for the insurance industry." },
+  { path: "/products", title: "Products", priority: 0.9, description: "Explore the VeriDex product portfolio: Distribution, Policy and Underwriting, Accounting and Billing, Claims and Legal, connected by shared services, APIs and data." },
   { path: "/solutions", title: "Solutions", priority: 0.9, description: "Explore VeriDex solutions for claims verification, fraud detection, underwriting and policy intelligence." },
   { path: "/industries", title: "Industries", priority: 0.8, description: "See how VeriDex serves life, health, motor, property and general insurers with tailored intelligence." },
   { path: "/contact", title: "Contact", priority: 0.7, description: "Get in touch with the VeriDex team for questions, partnerships or a personalised walkthrough." },

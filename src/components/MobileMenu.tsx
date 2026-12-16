@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 const LINKS = [
   ["/", "Home"],
   ["/about", "About"],
+  ["/products", "Products"],
   ["/solutions", "Solutions"],
   ["/industries", "Industries"],
   ["/contact", "Contact"],
