@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import MobileMenu from "@/components/MobileMenu";
 import "@/styles/vx-scenes.css";
 
 export const metadata: Metadata = {
@@ -19,7 +20,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <MobileMenu />
+        {children}
+      </body>
     </html>
   );
 }
