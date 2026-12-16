@@ -25,11 +25,11 @@ function smtp() {
 
 export const emailConfigured = () => !!(smtp() || process.env.RESEND_API_KEY);
 
-export async function sendEmail(to: string, subject: string, text: string) {
+export async function sendEmail(to: string, subject: string, text: string, html?: string) {
   try {
     const t = smtp();
     if (t) {
-      await t.sendMail({ from: FROM(), to, subject, text });
+      await t.sendMail({ from: FROM(), to, subject, text, html });
       return true;
     }
     const key = process.env.RESEND_API_KEY;
@@ -37,7 +37,7 @@ export async function sendEmail(to: string, subject: string, text: string) {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: FROM(), to: [to], subject, text }),
+      body: JSON.stringify({ from: FROM(), to: [to], subject, text, html }),
     });
     if (!res.ok) console.error("[email]", res.status, await res.text());
     return res.ok;

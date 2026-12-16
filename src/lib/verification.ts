@@ -1,6 +1,6 @@
 import { createHash, randomInt, timingSafeEqual } from "node:crypto";
 import { db } from "@/lib/db";
-import { sendEmail } from "@/lib/notify";
+import { verificationCode } from "@/lib/emails";
 
 const TTL_MS = 10 * 60 * 1000;
 const MAX_ATTEMPTS = 5;
@@ -12,7 +12,7 @@ export async function issueCode(accountId: string, email: string) {
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
   await db().emailCode.deleteMany({ where: { accountId } });
   await db().emailCode.create({ data: { accountId, codeHash: hash(code), expiresAt: new Date(Date.now() + TTL_MS) } });
-  const sent = await sendEmail(email, "Your VeriDex verification code", `Your VeriDex verification code is ${code}. It expires in 10 minutes.`);
+  const sent = await verificationCode(email, code);
   // Local development without an email provider: surface the code so the flow can be tested.
   const dev = process.env.NODE_ENV !== "production" && !sent;
   if (dev) console.log(`[verification] code for ${email}: ${code}`);
