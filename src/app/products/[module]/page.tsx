@@ -51,21 +51,21 @@ export default async function ModulePage({ params }: Props) {
   return (
     <div className="vx pg-products">
       <ProductsHeader />
-      <section className="mhero">
-        <div className="wrap" style={{ paddingTop: 64, paddingBottom: 64 }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 20, alignItems: "flex-start", maxWidth: 820 }}>
-            <nav className="crumbs" aria-label="Breadcrumb">
-              <Link href="/products">Products</Link><span aria-hidden="true">/</span>
-              <Link href={back}>{d.name}</Link><span aria-hidden="true">/</span>
-              <span aria-current="page">{m.name}</span>
-            </nav>
-            <span className="num">{d.name} · Module {m.index + 1} of {m.total}{m.planned ? " · Planned" : ""}</span>
-            <h1 className="h-xl">{m.name}</h1>
-            <p className="lead">{m.tagline}</p>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 14 }}>
-              <Link href={buyTo} className="btn btn-g">{buyLabel} <span className="arr" aria-hidden="true">→</span></Link>
-              <Link href="/contact" className="btn btn-w">Talk to VeriDex</Link>
-            </div>
+      <section className="mesh">
+        <div className="blob blob-a" aria-hidden="true" />
+        <div className="blob blob-b" aria-hidden="true" />
+        <div className="wrap" style={{ position: "relative", paddingTop: 120, paddingBottom: 120, display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 28 }}>
+          <nav className="crumbs in" aria-label="Breadcrumb" style={{ justifyContent: "center" }}>
+            <Link href="/products">Products</Link><span aria-hidden="true">/</span>
+            <Link href={back}>{d.name}</Link><span aria-hidden="true">/</span>
+            <span aria-current="page">{m.name}</span>
+          </nav>
+          <span className="pill in"><span className="dot" />{d.name} · Module {m.index + 1} of {m.total}{m.planned ? " · Planned" : ""}</span>
+          <h1 className="h-xl in d1" style={{ maxWidth: 1000 }}><span className="gt">{m.name}</span></h1>
+          <p className="lead in d2" style={{ margin: "0 auto" }}>{m.tagline}</p>
+          <div className="in d3" style={{ display: "flex", flexWrap: "wrap", gap: 14, justifyContent: "center" }}>
+            <Link href={buyTo} className="btn btn-g">{buyLabel} <span className="arr" aria-hidden="true">→</span></Link>
+            <Link href="/contact" className="btn btn-w">Talk to VeriDex</Link>
           </div>
         </div>
       </section>
