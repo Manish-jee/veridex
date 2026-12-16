@@ -4,6 +4,7 @@
 import { Fragment, useState } from "react";
 import Link from "next/link";
 import "@/styles/trydemo.css";
+import { postJson, collectLabeled } from "@/lib/client";
 
 export default function TryDemoClient() {
   const [state, setState] = useState({});
@@ -19,7 +20,17 @@ export default function TryDemoClient() {
       doneBody: s ? 'We sent a sign-in link to your work email. Sample data is loaded so you can try matters, tasks and documents right away.' : 'A Veridex specialist will confirm your time by email. Meanwhile you can explore the self-serve demo.',
       pickSandbox: () => set({ kind: 'sandbox' }),
       pickGuided: () => set({ kind: 'guided' }),
-      submit: () => set({ done: true }),
+      err: st.err, busy: !!st.busy,
+      submit: async () => {
+        const { fields: f, checks } = collectLabeled(document.querySelector('.ob') || document);
+        set({ busy: true, err: '' });
+        const res = await postJson('/api/demo', {
+          kind: s ? 'sandbox' : 'guided', product: f['Product'], firstName: f['First name'], lastName: f['Last name'],
+          email: f['Work email'], phone: f['Phone (optional)'], orgName: f['Organization name'], orgType: f['Organization type'],
+          teamSize: f['Legal team size'], modules: f['Modules of interest'], preferredAt: f['Preferred date & time'], agree: !!checks[0]
+        });
+        if (res.ok) set({ busy: false, done: true }); else set({ busy: false, err: res.error });
+      },
       back: () => set({ done: false })
     };
   })();
@@ -59,7 +70,8 @@ export default function TryDemoClient() {
                     </div>
                     {(v.guided) && (<><div style={{marginTop: 16}}><label className="ob-f">Preferred date &amp; time<input className="ob-i" type="datetime-local" /></label></div></>)}
                     <label className="ob-chk" style={{marginTop: 18}}><input type="checkbox" /><span>I agree to the <Link href="/">Terms</Link> and <Link href="/">Privacy Policy</Link>.</span></label>
-                    <button type="button" className="btn btn-g ob-btn ob-wide" style={{marginTop: 22}} onClick={v.submit}>{v.cta}</button>
+                    {v.err && <p role="alert" style={{margin: '16px 0 0', color: '#B42318', fontWeight: 600}}>{v.err}</p>}
+                    <button type="button" className="btn btn-g ob-btn ob-wide" style={{marginTop: 22}} onClick={v.submit} disabled={v.busy}>{v.busy ? 'Sending…' : v.cta}</button>
                     <p className="ob-muted ob-sm" style={{margin: '16px 0 0', textAlign: 'center'}}>Ready to buy? <Link href="/buy-now" style={{fontWeight: 700}}>Buy now</Link></p>
                   </>)}
                   {(v.done) && (<><div className="ob-fade" style={{display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'flex-start'}}>

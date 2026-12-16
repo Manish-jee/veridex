@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import "@/styles/contact.css";
+import ContactForm from "@/components/ContactForm";
 
 export const metadata: Metadata = { title: "VeriDex — Contact" };
 
@@ -46,33 +47,7 @@ export default function ContactPage() {
                 <a href="https://www.linkedin.com/company/veridex-solutions-ai" className="info lnk"><span className="ic"><svg width={20} height={20} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9V21H9z" /></svg></span><span style={{fontSize: 15, fontWeight: 700}}>VeriDex on LinkedIn</span></a>
               </div>
             </aside>
-            <form className="form in d4" style={{display: 'flex', flexDirection: 'column', gap: 24}}>
-              <div style={{display: 'flex', flexDirection: 'column', gap: 6}}>
-                <h2 className="h-3" style={{fontSize: 28, letterSpacing: '-0.025em'}}>Tell us about your <span className="gt">opportunity.</span></h2>
-                <p className="small">Fields marked <span className="req">*</span> are required.</p>
-              </div>
-              <div className="g2" style={{display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '18px 20px'}}>
-                <div className="fld"><label htmlFor="fn">First name <span className="req">*</span></label><input id="fn" className="inp" type="text" autoComplete="given-name" required /></div>
-                <div className="fld"><label htmlFor="ln">Last name <span className="req">*</span></label><input id="ln" className="inp" type="text" autoComplete="family-name" required /></div>
-                <div className="fld"><label htmlFor="em">Business email <span className="req">*</span></label><input id="em" className="inp" type="email" autoComplete="email" required /></div>
-                <div className="fld"><label htmlFor="ph">Phone number</label><input id="ph" className="inp" type="tel" autoComplete="tel" placeholder="+1" /></div>
-                <div className="fld"><label htmlFor="co">Company <span className="req">*</span></label><input id="co" className="inp" type="text" autoComplete="organization" required /></div>
-                <div className="fld"><label htmlFor="jt">Job title <span className="req">*</span></label><input id="jt" className="inp" type="text" autoComplete="organization-title" required /></div>
-                <div className="fld"><label htmlFor="ot">Organization type <span className="req">*</span></label><select id="ot" className="inp" required><option value="">Select…</option><option>Insurance carrier</option><option>MGA / MGU</option><option>Broker or distribution organization</option><option>Underwriting organization</option><option>Insurance technology team</option><option>Other</option></select></div>
-                <div className="fld"><label htmlFor="ai">Area of interest <span className="req">*</span></label><select id="ai" className="inp" required><option value="">Select…</option><option>AI &amp; Intelligent Underwriting</option><option>Data Intelligence</option><option>Insurance Product Technology</option><option>Enterprise Security &amp; Governance</option><option>Digital Insurance Transformation</option><option>Cloud &amp; Application Modernization</option></select></div>
-                <div className="fld"><label htmlFor="ps">Project stage</label><select id="ps" className="inp"><option value="">Select…</option><option>Exploring options</option><option>Defining scope</option><option>Ready to start</option><option>Already underway</option></select></div>
-                <div className="fld"><label htmlFor="tl">Expected timeline</label><select id="tl" className="inp"><option value="">Select…</option><option>Within 3 months</option><option>3–6 months</option><option>6–12 months</option><option>Not yet decided</option></select></div>
-              </div>
-              <div className="fld"><label htmlFor="ch">Project or business challenge</label><textarea id="ch" className="inp" rows={4} style={{resize: 'vertical'}} defaultValue={""} /></div>
-              <div className="g2" style={{display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '18px 20px'}}>
-                <div className="fld"><label htmlFor="cm">Preferred contact method</label><select id="cm" className="inp"><option value="">Select…</option><option>Email</option><option>Phone</option></select></div>
-                <div className="fld"><label htmlFor="hd">How did you hear about us?</label><select id="hd" className="inp"><option value="">Select…</option><option>Search</option><option>LinkedIn</option><option>Referral</option><option>Event</option><option>Other</option></select></div>
-              </div>
-              <div style={{display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 16, paddingTop: 8}}>
-                <p className="small" style={{maxWidth: '40ch'}}>By submitting, you agree to our <a href="#">Privacy Policy</a>.</p>
-                <button type="button" className="btn btn-g" style={{minWidth: 180}}>Submit <span className="arr" aria-hidden="true">→</span></button>
-              </div>
-            </form>
+            <ContactForm />
           </div>
           <div className="rv" style={{marginTop: 72, display: 'flex', flexDirection: 'column', gap: 24}}>
             <p className="mono" style={{margin: 0, textAlign: 'center', color: '#C9541F'}}>WHAT HAPPENS NEXT</p>

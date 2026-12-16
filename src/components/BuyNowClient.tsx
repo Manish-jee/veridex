@@ -4,6 +4,7 @@
 import { Fragment, useState } from "react";
 import Link from "next/link";
 import "@/styles/buynow.css";
+import { postJson, collectLabeled } from "@/lib/client";
 
 export default function BuyNowClient() {
   const [state, setState] = useState({});
@@ -107,6 +108,33 @@ export default function BuyNowClient() {
       pk: pk, idps: idps, methods: methods, isCard: m === 'card', isAch: m === 'ach', isInvoice: m === 'invoice',
       cta: m === 'invoice' ? 'Request invoice & activate' : 'Pay & activate workspace' };
     for (let n = 1; n <= 5; n++) { v['step' + n] = st.step === n; v['go' + n] = go(n); }
+    // ---- Backend wiring (overrides the template's mock navigation) ----
+    const root = () => document.querySelector('.ob') || document;
+    const fail = (msg) => set({ busy: false, err: msg });
+    v.err = st.err; v.busy = !!st.busy; v.email = st.email;
+    v.toCode = async () => {
+      const { fields: f, checks } = collectLabeled(root());
+      if (f['Password'] !== f['Confirm password']) return fail('Passwords do not match.');
+      set({ busy: true, err: '' });
+      const res = await postJson('/api/signup', { firstName: f['First name'], lastName: f['Last name'], email: f['Work email'],
+        phone: f['Mobile number'], jobTitle: f['Job title'], country: f['Country / region'], password: f['Password'], agree: !!checks[0] });
+      if (res.ok) set({ busy: false, err: '', s: 'code', email: (f['Work email'] || '').toLowerCase() }); else fail(res.error);
+    };
+    v.go4 = () => { set({ step: 4, err: '', org: collectLabeled(root()).fields }); };
+    v.go5 = async () => {
+      const { fields: f, checks } = collectLabeled(root());
+      if (!checks[1]) return fail('Please authorize the subscription to continue.');
+      set({ busy: true, err: '' });
+      // Only the payment METHOD and billing contact are sent — never card or bank numbers.
+      const res = await postJson('/api/orders', {
+        email: st.email, billing: y ? 'yearly' : 'monthly', seats, paymentMethod: m,
+        products: chosen.map((k) => ({ product: k, tier: sel[k] })),
+        organization: st.org || {},
+        billingContact: { 'Company name on invoice': f['Company name on invoice'] || '', 'Tax ID': f['Tax ID / VAT (optional)'] || '', 'Billing email': f['Billing email'] || '' },
+        totalPerPeriod: Math.round(per * months * seats)
+      });
+      if (res.ok) set({ busy: false, step: 5 }); else fail(res.error);
+    };
     return v;
   })();
   return (
@@ -133,12 +161,13 @@ export default function BuyNowClient() {
                     <div className="ob-grid"><label className="ob-f">First name<input className="ob-i" type="text" autoComplete="given-name" /></label><label className="ob-f">Last name<input className="ob-i" type="text" autoComplete="family-name" /></label><label className="ob-f">Work email<input className="ob-i" type="email" placeholder="name@company.com" /></label><label className="ob-f">Mobile number<input className="ob-i" type="tel" /></label><label className="ob-f">Job title<input className="ob-i" type="text" placeholder="e.g. General Counsel" /></label><label className="ob-f">Country / region<select className="ob-i"><option>United States</option><option>Canada</option><option>United Kingdom</option><option>Other</option></select></label><label className="ob-f">Password<input className="ob-i" type="password" /></label><label className="ob-f">Confirm password<input className="ob-i" type="password" /></label></div>
                     <p className="ob-muted ob-sm" style={{margin: '10px 0 0'}}>At least 12 characters, with a number and a symbol.</p>
                     <label className="ob-chk" style={{marginTop: 18}}><input type="checkbox" /><span>I agree to the <Link href="/">Subscription Agreement</Link> and <Link href="/">Privacy Policy</Link>.</span></label>
-                    <div style={{display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 14, marginTop: 24}}><Link href="/" className="ob-link">‹ Back to home</Link><button type="button" className="btn btn-g ob-btn" onClick={v.toCode}>Create account</button></div>
+                    <div style={{display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 14, marginTop: 24}}><Link href="/" className="ob-link">‹ Back to home</Link><button type="button" className="btn btn-g ob-btn" onClick={v.toCode} disabled={v.busy}>{v.busy ? 'Creating…' : 'Create account'}</button></div>
+                    {v.err && <p role="alert" style={{margin: '14px 0 0', color: '#B42318', fontWeight: 600}}>{v.err}</p>}
                     <p className="ob-muted ob-sm" style={{margin: '18px 0 0'}}>Already have an account? <a href="#top" style={{fontWeight: 700}}>Sign in</a></p>
                   </>)}
                   {(v.isCode) && (<><div className="ob-fade">
                       <h1 className="ob-t">Verify your work email</h1>
-                      <p className="ob-muted" style={{margin: '8px 0 24px'}}>Enter the 6-digit code we sent to <b style={{color: '#35170D'}}>[name@company.com]</b>.</p>
+                      <p className="ob-muted" style={{margin: '8px 0 24px'}}>Enter the 6-digit code we sent to <b style={{color: '#35170D'}}>{v.email || 'your work email'}</b>.</p>
                       <div className="ob-code"><input inputMode="numeric" maxLength={1} aria-label="Digit 1" /><input inputMode="numeric" maxLength={1} aria-label="Digit 2" /><input inputMode="numeric" maxLength={1} aria-label="Digit 3" /><input inputMode="numeric" maxLength={1} aria-label="Digit 4" /><input inputMode="numeric" maxLength={1} aria-label="Digit 5" /><input inputMode="numeric" maxLength={1} aria-label="Digit 6" /></div>
                       <button type="button" className="btn btn-g ob-btn" style={{marginTop: 26}} onClick={v.go2}>Verify &amp; choose a package</button>
                       <p className="ob-muted ob-sm" style={{margin: '18px 0 0'}}>Didn’t get it? <button type="button" className="ob-link">Resend code</button> · <button type="button" className="ob-link" onClick={v.toForm}>Change email</button></p>
@@ -212,7 +241,8 @@ export default function BuyNowClient() {
                     <div className="ob-line"><span className="ob-muted">Tax</span><span>$[TAX]</span></div><div className="ob-hr" />
                     <div className="ob-tot"><span>Total due today</span><span>{v.pk.periodTotal} + tax</span></div>
                     <p className="ob-muted ob-sm" style={{margin: 0}}>Sample pricing · renews on [date]</p>
-                    <button type="button" className="btn btn-g ob-btn ob-wide" onClick={v.go5}>{v.cta}</button>
+                    {v.err && <p role="alert" style={{margin: '14px 0 0', color: '#B42318', fontWeight: 600}}>{v.err}</p>}
+                    <button type="button" className="btn btn-g ob-btn ob-wide" onClick={v.go5} disabled={v.busy}>{v.busy ? 'Processing…' : v.cta}</button>
                     <button type="button" className="ob-link ob-sm" style={{alignSelf: 'center'}} onClick={v.go3}>‹ Back</button></div></aside></div></>)}{(v.step5) && (<><div className="ob-fade" style={{display: 'flex', flexDirection: 'column', gap: 20}}>
                 <div className="ob-card ob-dark" style={{padding: 40, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 24}}>
                   <div style={{display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 640}}><span className="ob-ok"><svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" /></svg></span>

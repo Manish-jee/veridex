@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model ContactInquiry {
+  id           String   @id @default(cuid())
+  firstName    String
+  lastName     String
+  email        String
+  phone        String?
+  company      String
+  jobTitle     String
+  orgType      String
+  interest     String
+  projectStage String?
+  timeline     String?
+  challenge    String?
+  contactVia   String?
+  heardFrom    String?
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model DemoRequest {
+  id          String   @id @default(cuid())
+  kind        String // sandbox | guided
+  product     String
+  firstName   String
+  lastName    String
+  email       String
+  phone       String?
+  orgName     String
+  orgType     String
+  teamSize    String
+  modules     String?
+  preferredAt String?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model Account {
+  id           String   @id @default(cuid())
+  firstName    String
+  lastName     String
+  email        String   @unique
+  phone        String?
+  jobTitle     String?
+  country      String?
+  passwordHash String
+  createdAt    DateTime @default(now())
+  orders       Order[]
+}
+
+model Order {
+  id         String   @id @default(cuid())
+  accountId  String
+  account    Account  @relation(fields: [accountId], references: [id])
+  billing    String // yearly | monthly
+  seats      Int
+  products   Json // [{ product, tier }]
+  paymentMethod String // card | ach | invoice (method only — no payment details are stored)
+  organization  Json
+  billingContact Json
+  totalPerPeriod Int // whole dollars, as quoted by the client — informational
+  status     String   @default("pending")
+  createdAt  DateTime @default(now())
+
+  @@index([accountId])
+}
