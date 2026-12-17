@@ -43,4 +43,3 @@ export const orderSchema = z.object({
 export const verifySchema = z.object({ email, code: z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit code") });
 export const resendSchema = z.object({ email });
 export const loginSchema = z.object({ email, password: z.string().min(1, "Password is required").max(200) });
-export const adminLoginSchema = z.object({ password: z.string().min(1).max(200) });

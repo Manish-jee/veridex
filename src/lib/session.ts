@@ -2,7 +2,6 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 
 export const USER_COOKIE = "vx_session";
-export const ADMIN_COOKIE = "vx_admin";
 const MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 
 function secret() {
@@ -47,9 +46,3 @@ export async function currentAccountId() {
   return typeof p?.sub === "string" ? p.sub : null;
 }
 
-export async function startAdminSession() {
-  (await cookies()).set(ADMIN_COOKIE, await sign({ role: "admin" }, 60 * 60 * 8), cookieOpts(60 * 60 * 8));
-}
-export async function isAdmin() {
-  return (await read(ADMIN_COOKIE))?.role === "admin";
-}
